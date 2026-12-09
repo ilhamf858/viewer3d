@@ -21,21 +21,18 @@
 
     <link rel="stylesheet" href="./driver_js/page-layout.css?v=20261014-centered">
 
-    <!-- TAMBAHAN CSS UNTUK MEMBUAT TAMPILAN FULL & RAPI -->
     <style>
         body {
             margin: 0;
             padding: 0;
             background-color: #222; 
-            overflow: hidden; /* Mencegah scrollbar muncul */
+            overflow: hidden;
         }
-        
         #mviewer {
             width: 100vw; 
             height: 85vh; 
             border: none !important; 
         }
-
         .header-text {
             text-align: center;
             color: white;
@@ -44,12 +41,9 @@
         }
         .header-text h1 { margin: 0; font-size: 24px; }
         .header-text h2 { margin: 5px 0 0 0; font-size: 16px; font-weight: normal; color: #aaa; }
-
+        
         /* Menyembunyikan tombol Record secara paksa */
-        .record-button, 
-        [class*="record"], 
-        [id*="record"],
-        div[title="Record"] {
+        .record-button, [class*="record"], [id*="record"], div[title="Record"] {
             display: none !important;
             opacity: 0 !important;
             visibility: hidden !important;
@@ -70,19 +64,34 @@
     <!-- 3D Magic starts here (Use) -->
     <script type="module">
         import { view3d } from './driver_js/jo3dview.js';
+        import * as THREE from 'three';
         
-        // 1. Muat model (Angka 1.5 adalah skala zoom awal)
+        // Muat model
         const viewer = view3d('mviewer', './models/P0_46w.glb', 1.5, 'mloader');
 
-        // 2. Atur posisi kamera agar tepat di tengah depan
-        if (viewer && viewer.camera) {
-            // Kita taruh kamera di koordinat 0,0, dan mundur ke Z=5
-            // (X=0 Kiri/Kanan, Y=0 Atas/Bawah, Z=5 Jarak)
+        if (viewer && viewer.scene) {
+            // 1. AKTIFKAN SHADOW MAP & TONE MAPPING PADA RENDERER
+            // Ini adalah kunci utama untuk bayangan dan pencahayaan realistis.
+            viewer.renderer.shadowMap.enabled = true;
+            viewer.renderer.shadowMap.type = THREE.PCFSoftShadowMap; // Bayangan lebih lembut
+            viewer.renderer.toneMapping = THREE.ACESFilmicToneMapping; // Tone mapping sinematik
+            viewer.renderer.toneMappingExposure = 1.0; // Atur kecerahan (0.8 - 1.2)
+
+            // 2. TAMBAHKAN SUMBER CAHAYA (DIRECTIONAL LIGHT)
+            const dirLight = new THREE.DirectionalLight(0xffffff, 2);
+            dirLight.position.set(5, 10, 5);
+            dirLight.castShadow = true; // Cahaya ini akan menghasilkan bayangan
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            viewer.scene.add(dirLight);
+
+            // 3. TAMBAHKAN AMBIENT LIGHT (PENCAHAYAAN DASAR)
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            viewer.scene.add(ambientLight);
+
+            // 4. ATUR POSISI KAMERA (TETAP SEPERTI SEBELUMNYA)
             viewer.camera.position.set(0, 0, 5); 
-            
-            // Titik fokus kamera diarahkan tepat ke tengah koordinat (0,0,0)
             viewer.controls.target.set(0, 0, 0);   
-            
             viewer.controls.update();              
         } 
     </script>
