@@ -23,21 +23,18 @@
 
     <!-- TAMBAHAN CSS UNTUK MEMBUAT TAMPILAN FULL -->
     <style>
-        /* Menghilangkan margin bawaan browser */
         body {
             margin: 0;
             padding: 0;
-            background-color: #222; /* Warna background gelap agar menyatu */
+            background-color: #222; 
         }
         
-        /* Mengatur container viewer agar memenuhi layar */
         #mviewer {
-            width: 100vw; /* Lebar 100% layar */
-            height: 85vh; /* Tinggi 85% dari layar (menyisakan ruang untuk judul) */
-            border: none !important; /* Menghapus garis pinggir */
+            width: 100vw; 
+            height: 85vh; 
+            border: none !important; 
         }
 
-        /* Mengatur posisi judul agar rapi */
         .header-text {
             text-align: center;
             color: white;
@@ -52,10 +49,9 @@
 <body>
     <div class="header-text">
         <h1>Portofolio Desain 3D SolidWorks</h1>
-        <h2>Desain: P0_46</h2>
+        <h2>Desain: P0_46w</h2>
     </div>
 
-    <!-- Container utama (data-flight-recorder dihapus agar tombol 'Record' hilang) -->
     <div id="mviewer" class="jo3dviewer demo-primary">
         <div id="mloader" class="jo3dloader"></div>
     </div>
@@ -64,18 +60,16 @@
     <script type="module">
         import { view3d } from './driver_js/jo3dview.js';
         
-        // Parameter ke-3 (angka 2.5) adalah skala zoom. 
-        // Silakan ganti angkanya (misal 2.0, 3.0, 4.0) jika masih kurang besar/kekecilan.
+        // Memuat model
         const viewer = view3d('mviewer', './models/P0_46w.glb', 1.5, 'mloader');
 
-        // 2. Atur posisi kamera (Tampak Depan)
-        // Format: (X, Y, Z)
-        // X = Kiri/Kanan, Y = Atas/Bawah, Z = Jarak (Depan/Belakang)
+        // Atur posisi kamera (Tampak Depan)
         if (viewer && viewer.camera) {
-            viewer.camera.position.set(0, 1.5, 6); // (Geser kiri/kanan, Geser naik/turun, Jarak mundur)
-            viewer.controls.target.set(0, 1, 0);   // Titik fokus kamera (pusatkan ke tengah model)
-            viewer.controls.update();              // Terapkan perubahan
-
+            // (X = Kiri/Kanan, Y = Atas/Bawah, Z = Jarak Zoom)
+            viewer.camera.position.set(0, 1.5, 6); 
+            viewer.controls.target.set(0, 1, 0);   
+            viewer.controls.update();              
+        } // <--- TANDA KURUNG INI SEBELUMNYA HILANG
     </script>
     <!-- 3D Magic end (Use) -->
 </body>
