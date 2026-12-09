@@ -27,6 +27,7 @@
             margin: 0;
             padding: 0;
             background-color: #222; 
+            overflow: hidden; /* Mencegah scrollbar muncul */
         }
         
         #mviewer {
@@ -45,8 +46,13 @@
         .header-text h2 { margin: 5px 0 0 0; font-size: 16px; font-weight: normal; color: #aaa; }
 
         /* Menyembunyikan tombol Record secara paksa */
-        button, .record-button, [title="Record"] {
+        .record-button, 
+        [class*="record"], 
+        [id*="record"],
+        div[title="Record"] {
             display: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
         }
     </style>
 </head>
@@ -65,17 +71,17 @@
     <script type="module">
         import { view3d } from './driver_js/jo3dview.js';
         
-        // Memuat model (Angka 1.5 adalah skala zoom)
+        // 1. Muat model (Angka 1.5 adalah skala zoom awal)
         const viewer = view3d('mviewer', './models/P0_46w.glb', 1.5, 'mloader');
 
-        // Atur posisi kamera agar tepat di tengah
+        // 2. Atur posisi kamera agar tepat di tengah depan
         if (viewer && viewer.camera) {
-            // (X = Kiri/Kanan, Y = Naik/Turun, Z = Jarak Zoom)
-            // Kita naikkan Y menjadi 3 (setengah tinggi model) dan Z menjadi 8 (mundur sedikit)
-            viewer.camera.position.set(0, 6, 5); 
+            // Kita taruh kamera di koordinat 0,0, dan mundur ke Z=5
+            // (X=0 Kiri/Kanan, Y=0 Atas/Bawah, Z=5 Jarak)
+            viewer.camera.position.set(0, 0, 5); 
             
-            // Titik fokus kamera diarahkan ke tengah model (Y=3)
-            viewer.controls.target.set(0, 6, 0);   
+            // Titik fokus kamera diarahkan tepat ke tengah koordinat (0,0,0)
+            viewer.controls.target.set(0, 0, 0);   
             
             viewer.controls.update();              
         } 
