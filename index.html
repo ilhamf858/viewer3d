@@ -72,10 +72,10 @@
         if (viewer && viewer.camera) {
             // (X = Kiri/Kanan, Y = Naik/Turun, Z = Jarak Zoom)
             // Kita naikkan Y menjadi 3 (setengah tinggi model) dan Z menjadi 8 (mundur sedikit)
-            viewer.camera.position.set(0, 3, 8); 
+            viewer.camera.position.set(0, 6, 5); 
             
             // Titik fokus kamera diarahkan ke tengah model (Y=3)
-            viewer.controls.target.set(0, 3, 0);   
+            viewer.controls.target.set(0, 6, 0);   
             
             viewer.controls.update();              
         } 
