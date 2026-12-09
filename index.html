@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- Template dimodifikasi untuk Portofolio SolidWorks -->
 <html lang="id">
 
 <head>
@@ -21,14 +20,43 @@
     <!-- 3D Magic end (Init) -->
 
     <link rel="stylesheet" href="./driver_js/page-layout.css?v=20261014-centered">
+
+    <!-- TAMBAHAN CSS UNTUK MEMBUAT TAMPILAN FULL -->
+    <style>
+        /* Menghilangkan margin bawaan browser */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #222; /* Warna background gelap agar menyatu */
+        }
+        
+        /* Mengatur container viewer agar memenuhi layar */
+        #mviewer {
+            width: 100vw; /* Lebar 100% layar */
+            height: 85vh; /* Tinggi 85% dari layar (menyisakan ruang untuk judul) */
+            border: none !important; /* Menghapus garis pinggir */
+        }
+
+        /* Mengatur posisi judul agar rapi */
+        .header-text {
+            text-align: center;
+            color: white;
+            padding: 15px 0 5px 0;
+            font-family: sans-serif;
+        }
+        .header-text h1 { margin: 0; font-size: 24px; }
+        .header-text h2 { margin: 5px 0 0 0; font-size: 16px; font-weight: normal; color: #aaa; }
+    </style>
 </head>
 
 <body>
-    <h1>Desain 3D SolidWorks</h1>
-    
-    <h2>Desain: P0_46</h2>
-    <!-- Container utama untuk menampilkan model 3D -->
-    <div id="mviewer" class="jo3dviewer demo-primary" data-flight-recorder="visible">
+    <div class="header-text">
+        <h1>Portofolio Desain 3D SolidWorks</h1>
+        <h2>Desain: P0_46</h2>
+    </div>
+
+    <!-- Container utama (data-flight-recorder dihapus agar tombol 'Record' hilang) -->
+    <div id="mviewer" class="jo3dviewer demo-primary">
         <div id="mloader" class="jo3dloader"></div>
     </div>
 
@@ -36,9 +64,9 @@
     <script type="module">
         import { view3d } from './driver_js/jo3dview.js';
         
-        // Menampilkan model P0_46.glb dari dalam folder models
-        // Parameter: (id_container, path_file, skala_zoom, id_loader)
-        view3d('mviewer', './models/P0_46w.glb', 1.2, 'mloader');
+        // Parameter ke-3 (angka 2.5) adalah skala zoom. 
+        // Silakan ganti angkanya (misal 2.0, 3.0, 4.0) jika masih kurang besar/kekecilan.
+        view3d('mviewer', './models/P0_46.glb', 2.5, 'mloader');
 
     </script>
     <!-- 3D Magic end (Use) -->
