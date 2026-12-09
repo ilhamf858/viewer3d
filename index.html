@@ -65,10 +65,8 @@
     <script type="module">
         import { view3d } from './driver_js/jo3dview.js';
         import * as THREE from 'three';
-        // Import RoomEnvironment untuk pencahayaan studio
-        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         
-        // 1. Muat model
+        // 1. Muat model (Skala zoom 1.5)
         const viewer = view3d('mviewer', './models/P0_46w.glb', 1.5, 'mloader');
 
         if (viewer && viewer.scene) {
@@ -78,30 +76,30 @@
             viewer.renderer.toneMapping = THREE.ACESFilmicToneMapping; 
             viewer.renderer.toneMappingExposure = 1.0; 
 
-            // --- PENCAHAYAAN DASAR ---
-            const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+            // --- PENCAHAYAAN STUDIO (TANPA FILE EXTERNAL) ---
+            // 1. Cahaya dasar dari atas dan bawah (seperti langit dan lantai)
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1.0);
+            hemiLight.position.set(0, 20, 0);
+            viewer.scene.add(hemiLight);
+
+            // 2. Cahaya utama (menghasilkan bayangan)
+            const dirLight = new THREE.DirectionalLight(0xffffff, 2.0);
             dirLight.position.set(5, 10, 5);
             dirLight.castShadow = true;
             viewer.scene.add(dirLight);
 
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-            viewer.scene.add(ambientLight);
+            // 3. Cahaya pengisi dari arah berlawanan agar tidak terlalu gelap
+            const fillLight = new THREE.DirectionalLight(0xffffff, 1.0);
+            fillLight.position.set(-5, 5, -5);
+            viewer.scene.add(fillLight);
 
-            // --- ENVIRONMENT MAP (PENCAHAYAAN STUDIO & REFLEKSI) ---
-            // Ini membuat material logam/kaca terlihat sangat realistis
-            const pmremGenerator = new THREE.PMREMGenerator(viewer.renderer);
-            pmremGenerator.compileEquirectangularShader();
-            const envMap = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-            viewer.scene.environment = envMap;
-
-            // --- POSISI KAMERA ---
+            // --- POSISI KAMERA (KUNCI AGAR TIDAK KECIL) ---
             viewer.camera.position.set(0, 0, 5); 
             viewer.controls.target.set(0, 0, 0);   
             
             // --- AUTO ROTATE ---
-            // Aktifkan putaran otomatis dan atur kecepatannya
             viewer.controls.autoRotate = true;
-            viewer.controls.autoRotateSpeed = 1.5; // Ubah angkanya untuk mempercepat/memperlambat
+            viewer.controls.autoRotateSpeed = 1.5; 
             
             viewer.controls.update();              
         } 
