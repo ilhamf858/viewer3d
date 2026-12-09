@@ -66,7 +66,15 @@
         
         // Parameter ke-3 (angka 2.5) adalah skala zoom. 
         // Silakan ganti angkanya (misal 2.0, 3.0, 4.0) jika masih kurang besar/kekecilan.
-        view3d('mviewer', './models/P0_46.glb', 2.5, 'mloader');
+        const viewer = view3d('mviewer', './models/P0_46.glb', 2.5, 'mloader');
+
+        // 2. Atur posisi kamera (Tampak Depan)
+        // Format: (X, Y, Z)
+        // X = Kiri/Kanan, Y = Atas/Bawah, Z = Jarak (Depan/Belakang)
+        if (viewer && viewer.camera) {
+            viewer.camera.position.set(0, 1.5, 6); // (Geser kiri/kanan, Geser naik/turun, Jarak mundur)
+            viewer.controls.target.set(0, 1, 0);   // Titik fokus kamera (pusatkan ke tengah model)
+            viewer.controls.update();              // Terapkan perubahan
 
     </script>
     <!-- 3D Magic end (Use) -->
