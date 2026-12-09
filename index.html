@@ -21,7 +21,7 @@
 
     <link rel="stylesheet" href="./driver_js/page-layout.css?v=20261014-centered">
 
-    <!-- TAMBAHAN CSS UNTUK MEMBUAT TAMPILAN FULL -->
+    <!-- TAMBAHAN CSS UNTUK MEMBUAT TAMPILAN FULL & RAPI -->
     <style>
         body {
             margin: 0;
@@ -43,6 +43,11 @@
         }
         .header-text h1 { margin: 0; font-size: 24px; }
         .header-text h2 { margin: 5px 0 0 0; font-size: 16px; font-weight: normal; color: #aaa; }
+
+        /* Menyembunyikan tombol Record secara paksa */
+        button, .record-button, [title="Record"] {
+            display: none !important;
+        }
     </style>
 </head>
 
@@ -60,16 +65,20 @@
     <script type="module">
         import { view3d } from './driver_js/jo3dview.js';
         
-        // Memuat model
+        // Memuat model (Angka 1.5 adalah skala zoom)
         const viewer = view3d('mviewer', './models/P0_46w.glb', 1.5, 'mloader');
 
-        // Atur posisi kamera (Tampak Depan)
+        // Atur posisi kamera agar tepat di tengah
         if (viewer && viewer.camera) {
-            // (X = Kiri/Kanan, Y = Atas/Bawah, Z = Jarak Zoom)
-            viewer.camera.position.set(0, 1.5, 6); 
-            viewer.controls.target.set(0, 1, 0);   
+            // (X = Kiri/Kanan, Y = Naik/Turun, Z = Jarak Zoom)
+            // Kita naikkan Y menjadi 3 (setengah tinggi model) dan Z menjadi 8 (mundur sedikit)
+            viewer.camera.position.set(0, 3, 8); 
+            
+            // Titik fokus kamera diarahkan ke tengah model (Y=3)
+            viewer.controls.target.set(0, 3, 0);   
+            
             viewer.controls.update();              
-        } // <--- TANDA KURUNG INI SEBELUMNYA HILANG
+        } 
     </script>
     <!-- 3D Magic end (Use) -->
 </body>
