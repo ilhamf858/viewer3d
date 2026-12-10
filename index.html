@@ -27,21 +27,47 @@
             padding: 0;
             background-color: #222; 
             overflow: hidden;
+            font-family: sans-serif;
         }
+        
+        /* Mengurangi tinggi viewer agar ada ruang untuk deskripsi */
         #mviewer {
             width: 100vw; 
-            height: 85vh; 
+            height: 65vh; 
             border: none !important; 
         }
+        
         .header-text {
             text-align: center;
             color: white;
             padding: 15px 0 5px 0;
-            font-family: sans-serif;
         }
         .header-text h1 { margin: 0; font-size: 24px; }
         .header-text h2 { margin: 5px 0 0 0; font-size: 16px; font-weight: normal; color: #aaa; }
         
+        /* --- STYLING KOTAK DESKRIPSI --- */
+        #desc-container {
+            width: 100vw;
+            height: 20vh; /* Mengisi sisa ruang di bawah */
+            background-color: #2a2a2a;
+            padding: 15px 30px;
+            box-sizing: border-box;
+            overflow-y: auto; /* Scroll jika teks terlalu panjang */
+            border-top: 1px solid #444;
+        }
+        #desc-title {
+            color: #4da6ff;
+            margin: 0 0 10px 0;
+            font-size: 18px;
+        }
+        #desc-text {
+            color: #ccc;
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: justify;
+        }
+
         /* Menyembunyikan tombol Record */
         .record-button, [class*="record"], [id*="record"], div[title="Record"] {
             display: none !important;
@@ -57,8 +83,21 @@
         <h2>Desain: KiosK</h2>
     </div>
 
+    <!-- Area Viewer 3D -->
     <div id="mviewer" class="jo3dviewer demo-primary">
         <div id="mloader" class="jo3dloader"></div>
+    </div>
+
+    <!-- KOTAK DESKRIPSI (KETERANGAN) -->
+    <div id="desc-container">
+        <h3 id="desc-title">Spesifikasi Desain KiosK</h3>
+        <p id="desc-text">
+            Desain kiosk interaktif ini dirancang menggunakan software SolidWorks dengan fokus pada presisi dan estetika. 
+            Menggunakan material plat besi tebal 2mm yang dilapisi powder coating anti gores. 
+            Bagian layar dilindungi oleh kaca tempered 5mm. Desain ini juga dilengkapi dengan sistem sirkulasi udara di bagian dalam untuk mencegah overheat pada perangkat elektronik di dalamnya. 
+            <br><br>
+            (Silakan ganti teks ini dengan deskripsi, spesifikasi material, dimensi, atau informasi lain yang ingin Anda tampilkan terkait model 3D di atas).
+        </p>
     </div>
 
     <!-- 3D Magic starts here (Use) -->
@@ -76,24 +115,21 @@
             viewer.renderer.toneMapping = THREE.ACESFilmicToneMapping; 
             viewer.renderer.toneMappingExposure = 1.0; 
 
-            // --- PENCAHAYAAN STUDIO (TANPA FILE EXTERNAL) ---
-            // 1. Cahaya dasar dari atas dan bawah (seperti langit dan lantai)
+            // --- PENCAHAYAAN STUDIO ---
             const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1.0);
             hemiLight.position.set(0, 20, 0);
             viewer.scene.add(hemiLight);
 
-            // 2. Cahaya utama (menghasilkan bayangan)
             const dirLight = new THREE.DirectionalLight(0xffffff, 2.0);
             dirLight.position.set(5, 10, 5);
             dirLight.castShadow = true;
             viewer.scene.add(dirLight);
 
-            // 3. Cahaya pengisi dari arah berlawanan agar tidak terlalu gelap
             const fillLight = new THREE.DirectionalLight(0xffffff, 1.0);
             fillLight.position.set(-5, 5, -5);
             viewer.scene.add(fillLight);
 
-            // --- POSISI KAMERA (KUNCI AGAR TIDAK KECIL) ---
+            // --- POSISI KAMERA ---
             viewer.camera.position.set(0, 0, 5); 
             viewer.controls.target.set(0, 0, 0);   
             
