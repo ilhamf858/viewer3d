@@ -238,20 +238,20 @@
             waMessage: 'Halo, saya tertarik dengan desain "{produk}". Bisa minta info dan penawaran?',
 
             // >>> ISI #3: NAMA PRODUK
-            produk: 'Kiosk interaktif',
+            produk: 'Mobile Standing Display',
 
             // >>> ISI #4: DESKRIPSI SINGKAT (1-2 kalimat)
-            deskripsi: 'ISI: tulis deskripsi singkat kiosk di sini.',
+            deskripsi: 'Mobile Standing Display, Memenuhi kebutuhan anda Cocok untuk lobi kantor, pusat perbelanjaan, restoran, hingga area pameran',
 
             // >>> ISI #5: TEKS SPESIFIKASI
             // Format: ['Nama baris', 'Isinya']. Boleh tambah, hapus, atau ubah baris.
             spesifikasi: [
-                ['Dimensi (tinggi × lebar × tebal)', 'ISI: contoh 200 × 60 × 40 cm'],
-                ['Bahan rangka',                      'ISI: contoh hollow 4x4'],
-                ['Tebal plat',                        'ISI: contoh 2 mm'],
-                ['Finishing',                         'ISI: contoh cat powder coating'],
-                ['Layar',                             'ISI: contoh monitor 32 inci'],
-                ['Estimasi pengerjaan',               'ISI: contoh 14 hari kerja'],
+                ['Dimensi (tinggi × lebar × tebal)', '200 × 45 × 25 cm'],
+                ['Bahan rangka',                      'Hollow 4x5'],
+                ['Tebal plat',                        '1 mm'],
+                ['Finishing',                         'Cat powder coating'],
+                ['Layar',                             'Monitor 43 inci'],
+                ['Estimasi pengerjaan',               '7 hari kerja - di Diskusikan'],
             ],
 
             // ---- Pengaturan lain (biasanya tidak perlu diubah) ----
@@ -312,7 +312,7 @@
             console.warn('Nomor WhatsApp belum diisi: ubah waNumber di blok CONFIG.');
             wa.addEventListener('click', (e) => {
                 e.preventDefault();
-                toast('Nomor WhatsApp belum diisi. Buka index.html, lalu isi waNumber di blok CONFIG.');
+                toast('Nomor WhatsApp belum diisi. Silahkan hubungi NO awal. TERIMAKASIH.');
             });
         }
 
