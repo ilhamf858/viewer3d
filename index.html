@@ -327,6 +327,7 @@
 
         function setup() {
             const { scene, camera, controls, renderer } = viewer;
+            scene.traverse((o) => { if (o.name) console.log(o.name); });
             const small = matchMedia('(max-width: 899px)').matches || matchMedia('(pointer: coarse)').matches;
             const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
