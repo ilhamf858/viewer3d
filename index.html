@@ -32,7 +32,7 @@
         
         #mviewer {
             width: 100vw; 
-            height: 55vh; /* Ruang untuk 3D */
+            height: 55vh; 
             border: none !important; 
         }
         
@@ -44,7 +44,6 @@
         .header-text h1 { margin: 0; font-size: 22px; }
         .header-text h2 { margin: 5px 0 0 0; font-size: 14px; font-weight: normal; color: #aaa; }
         
-        /* Kotak Deskripsi & Panel Kontrol */
         #desc-container {
             width: 100vw;
             height: 35vh;
@@ -110,7 +109,6 @@
 
         <div class="part-control-panel">
             <h4>🔧 Kontrol Komponen:</h4>
-            <!-- Tombol untuk masing-masing part -->
             <button id="btn-body" class="toggle-btn">Sembunyikan Body/Casing</button>
             <button id="btn-monitor" class="toggle-btn">Sembunyikan Monitor</button>
             <button id="btn-bracket" class="toggle-btn">Sembunyikan Bracket</button>
@@ -122,7 +120,7 @@
         import { view3d } from './driver_js/jo3dview.js';
         import * as THREE from 'three';
         
-        // 1. Muat model project1.glb
+        // 1. Muat model (Pastikan nama file sudah benar)
         const viewer = view3d('mviewer', './models/project1.glb', 1.5, 'mloader');
 
         if (viewer && viewer.scene) {
@@ -150,43 +148,61 @@
             viewer.controls.update(); 
 
             // =========================================================
-            // LOGIKA TOMBOL KONTROL PART
+            // LOGIKA TOMBOL KONTROL PART (DIPERBARUI)
             // =========================================================
             setTimeout(() => {
-                // Fungsi pembantu untuk membuat tombol berfungsi
-                function setupToggle(buttonId, partName) {
-                    const btn = document.getElementById(buttonId);
-                    let isVisible = true; // Status awal selalu terlihat
-                    
-                    // Ambil objek dari scene berdasarkan nama part
-                    const targetObject = viewer.scene.getObjectByName(partName);
+                // FITUR DETEKTIF: Tampilkan nama asli part di Console (F12)
+                console.log("=== DAFTAR NAMA PART DI DALAM FILE GLB ===");
+                viewer.scene.traverse((child) => {
+                    if (child.isMesh) {
+                        console.log("Nama Mesh:", child.name);
+                    }
+                });
+                console.log("==========================================");
 
+                // Fungsi pencarian pintar (mengabaikan angka dan simbol)
+                function setupToggle(buttonId, keyword) {
+                    const btn = document.getElementById(buttonId);
+                    let isVisible = true;
+                    let targetObject = null;
+
+                    // Cari object yang namanya mengandung kata kunci (misal 'body' akan menemukan 'body<1>')
+                    viewer.scene.traverse((child) => {
+                        if (child.name && child.name.toLowerCase().includes(keyword.toLowerCase())) {
+                            targetObject = child; // Simpan referensi ke objek yang ditemukan
+                        }
+                    });
+
+                    // Jika part tidak ditemukan
+                    if (!targetObject) {
+                        console.warn(`Part dengan nama mengandung '${keyword}' tidak ditemukan!`);
+                        btn.innerText = `Part '${keyword}' tidak ada`;
+                        btn.style.opacity = "0.5";
+                        btn.disabled = true;
+                        return;
+                    }
+
+                    // Jika part ditemukan, pasang aksi klik
                     btn.addEventListener('click', () => {
-                        if (targetObject) {
-                            isVisible = !isVisible;
-                            targetObject.visible = isVisible;
-                            
-                            // Ubah warna tombol (Merah = Hidden)
-                            if (isVisible) {
-                                btn.classList.remove('hidden-part');
-                                btn.innerText = "Sembunyikan " + partName;
-                            } else {
-                                btn.classList.add('hidden-part');
-                                btn.innerText = "Tampilkan " + partName;
-                            }
+                        isVisible = !isVisible;
+                        targetObject.visible = isVisible;
+                        
+                        if (isVisible) {
+                            btn.classList.remove('hidden-part');
+                            btn.innerText = "Sembunyikan " + keyword;
                         } else {
-                            alert("Part dengan nama '" + partName + "' tidak ditemukan!");
+                            btn.classList.add('hidden-part');
+                            btn.innerText = "Tampilkan " + keyword;
                         }
                     });
                 }
 
-                // Panggil fungsi untuk masing-masing tombol
-                // PENTING: Nama harus SAMA PERSIS dengan yang ada di SolidWorks (huruf besar/kecil berpengaruh)
+                // Panggil fungsi dengan kata kunci yang sesuai
                 setupToggle('btn-body', 'body');
                 setupToggle('btn-monitor', 'monitor');
                 setupToggle('btn-bracket', 'bracket');
 
-            }, 2000); // Tunggu 2 detik agar model selesai loading
+            }, 2500); // Naikkan ke 2.5 detik untuk memastikan file GLB selesai di-download
         } 
     </script>
     <!-- 3D Magic end (Use) -->
