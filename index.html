@@ -44,26 +44,40 @@
         .header-text h1 { margin: 0; font-size: 22px; }
         .header-text h2 { margin: 5px 0 0 0; font-size: 14px; font-weight: normal; color: #aaa; }
         
+        /* --- KOTAK DESKRIPSI & PANEL (DI TENGAH) --- */
         #desc-container {
             width: 100vw;
             height: 35vh;
             background-color: #2a2a2a;
-            padding: 15px 30px;
+            padding: 20px 30px;
             box-sizing: border-box;
             overflow-y: auto;
             border-top: 1px solid #444;
             color: white;
+            
+            /* Flexbox untuk menengahkan semua isi */
+            display: flex;
+            flex-direction: column;
+            align-items: center; 
+            text-align: center; 
         }
         
-        #desc-title { color: #4da6ff; margin: 0 0 5px 0; font-size: 18px; }
-        #desc-text { color: #ccc; margin: 0 0 15px 0; font-size: 13px; line-height: 1.5; }
+        #desc-title { color: #4da6ff; margin: 10px 0 5px 0; font-size: 18px; }
+        #desc-text { 
+            color: #ccc; 
+            margin: 0 0 15px 0; 
+            font-size: 13px; 
+            line-height: 1.5; 
+            max-width: 800px; /* Membatasi lebar teks agar nyaman dibaca */
+        }
 
+        /* Panel Kontrol Part */
         .part-control-panel {
             background-color: #333;
-            padding: 10px 15px;
+            padding: 15px 20px;
             border-radius: 8px;
             border: 1px solid #555;
-            display: inline-block;
+            margin-bottom: 15px; /* Jarak antara panel dan judul deskripsi */
         }
         .part-control-panel h4 {
             margin: 0 0 10px 0;
@@ -79,8 +93,7 @@
             cursor: pointer;
             font-size: 13px;
             transition: 0.2s;
-            margin-right: 5px;
-            margin-bottom: 5px;
+            margin: 0 5px 5px 5px; /* Margin kiri kanan agar rapi */
         }
         .toggle-btn:hover { background-color: #555; }
         .toggle-btn.hidden-part { background-color: #d9534f; border-color: #d43f3a; }
@@ -102,17 +115,19 @@
     </div>
 
     <div id="desc-container">
-        <h3 id="desc-title">Spesifikasi Desain</h3>
-        <p id="desc-text">
-            Gunakan tombol di bawah untuk memisahkan komponen dan melihat bagian dalam kiosk.
-        </p>
-
+        <!-- 1. KONTROL KOMPONEN DIPINDAH KE ATAS -->
         <div class="part-control-panel">
             <h4>🔧 Kontrol Komponen:</h4>
-            <button id="btn-body" class="toggle-btn">Sembunyikan Body/Casing</button>
-            <button id="btn-monitor" class="toggle-btn">Sembunyikan Monitor</button>
-            <button id="btn-bracket" class="toggle-btn">Sembunyikan Bracket</button>
+            <button id="btn-body" class="toggle-btn">Sembunyikan body</button>
+            <button id="btn-monitor" class="toggle-btn">Sembunyikan monitor</button>
+            <button id="btn-bracket" class="toggle-btn">Sembunyikan bracket</button>
         </div>
+
+        <!-- 2. SPESIFIKASI DESAIN DI BAWAHNYA -->
+        <h3 id="desc-title">Spesifikasi Desain</h3>
+        <p id="desc-text">
+            Gunakan tombol di atas untuk memisahkan komponen dan melihat bagian dalam kiosk.
+        </p>
     </div>
 
     <!-- 3D Magic starts here (Use) -->
@@ -120,7 +135,6 @@
         import { view3d } from './driver_js/jo3dview.js';
         import * as THREE from 'three';
         
-        // 1. Muat model (Pastikan nama file sudah benar)
         const viewer = view3d('mviewer', './models/project1.glb', 1.5, 'mloader');
 
         if (viewer && viewer.scene) {
@@ -148,41 +162,27 @@
             viewer.controls.update(); 
 
             // =========================================================
-            // LOGIKA TOMBOL KONTROL PART (DIPERBARUI)
+            // LOGIKA TOMBOL KONTROL PART
             // =========================================================
             setTimeout(() => {
-                // FITUR DETEKTIF: Tampilkan nama asli part di Console (F12)
-                console.log("=== DAFTAR NAMA PART DI DALAM FILE GLB ===");
-                viewer.scene.traverse((child) => {
-                    if (child.isMesh) {
-                        console.log("Nama Mesh:", child.name);
-                    }
-                });
-                console.log("==========================================");
-
-                // Fungsi pencarian pintar (mengabaikan angka dan simbol)
                 function setupToggle(buttonId, keyword) {
                     const btn = document.getElementById(buttonId);
                     let isVisible = true;
                     let targetObject = null;
 
-                    // Cari object yang namanya mengandung kata kunci (misal 'body' akan menemukan 'body<1>')
                     viewer.scene.traverse((child) => {
                         if (child.name && child.name.toLowerCase().includes(keyword.toLowerCase())) {
-                            targetObject = child; // Simpan referensi ke objek yang ditemukan
+                            targetObject = child; 
                         }
                     });
 
-                    // Jika part tidak ditemukan
                     if (!targetObject) {
-                        console.warn(`Part dengan nama mengandung '${keyword}' tidak ditemukan!`);
                         btn.innerText = `Part '${keyword}' tidak ada`;
                         btn.style.opacity = "0.5";
                         btn.disabled = true;
                         return;
                     }
 
-                    // Jika part ditemukan, pasang aksi klik
                     btn.addEventListener('click', () => {
                         isVisible = !isVisible;
                         targetObject.visible = isVisible;
@@ -197,12 +197,11 @@
                     });
                 }
 
-                // Panggil fungsi dengan kata kunci yang sesuai
                 setupToggle('btn-body', 'body');
                 setupToggle('btn-monitor', 'monitor');
                 setupToggle('btn-bracket', 'bracket');
 
-            }, 2500); // Naikkan ke 2.5 detik untuk memastikan file GLB selesai di-download
+            }, 2500);
         } 
     </script>
     <!-- 3D Magic end (Use) -->
