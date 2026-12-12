@@ -3,8 +3,20 @@
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Desain 3D · SolidWorks</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Desain 3D</title>
+    <!--
+      =====================================================================
+      TIPS: tekan Ctrl+F lalu cari kata "ISI" untuk menemukan semua bagian
+      yang perlu kamu isi. Semuanya ada di blok CONFIG di bagian paling
+      bawah file ini (di dalam <script type="module">).
+      =====================================================================
+    -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="./driver_js/demo-layout.css">
 
     <!-- 3D Magic starts here (Init) -->
@@ -22,82 +34,138 @@
     <link rel="stylesheet" href="./driver_js/page-layout.css?v=20261014-centered">
 
     <style>
-        body {
+        :root {
+            --bg: #14171a;
+            --panel: #1b1f23;
+            --raised: #23282d;
+            --line: #2c333a;
+            --text: #e8eaec;
+            --muted: #9aa3ab;
+            --accent: #f2b705;
+            --accent-ink: #14171a;
+        }
+        * { box-sizing: border-box; }
+        html, body {
             margin: 0;
             padding: 0;
-            background-color: #222; 
-            overflow: hidden;
-            font-family: sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
         }
-        
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* ---------- Layout: laptop = 2 kolom ---------- */
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 400px;
+            height: 100vh;
+            height: 100dvh;
+        }
+        .stage { position: relative; min-width: 0; min-height: 0; }
         #mviewer {
-            width: 100vw; 
-            height: 55vh; 
-            border: none !important; 
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            position: relative;
         }
-        
-        .header-text {
-            text-align: center;
-            color: white;
-            padding: 10px 0 5px 0;
+
+        .hint {
+            position: absolute; top: 16px; left: 16px; margin: 0;
+            padding: 6px 12px; border-radius: 6px;
+            background: rgba(20, 23, 26, .75); color: var(--muted);
+            font-size: .85rem; pointer-events: none;
+            transition: opacity .4s;
         }
-        .header-text h1 { margin: 0; font-size: 22px; }
-        .header-text h2 { margin: 5px 0 0 0; font-size: 14px; font-weight: normal; color: #aaa; }
-        
-        /* --- KOTAK DESKRIPSI & PANEL (DI TENGAH) --- */
-        #desc-container {
-            width: 100vw;
-            height: 35vh;
-            background-color: #2a2a2a;
-            padding: 20px 30px;
-            box-sizing: border-box;
+        .hint.gone { opacity: 0; }
+        .hint-touch { display: none; }
+
+        .views {
+            position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+            display: flex; gap: 4px; padding: 4px; border-radius: 8px;
+            background: rgba(20, 23, 26, .8); backdrop-filter: blur(6px);
+            max-width: calc(100% - 24px);
+        }
+        .views button {
+            min-height: 40px; padding: 0 14px; border: 0; border-radius: 5px;
+            background: transparent; color: var(--text); font: inherit; font-size: .92rem; cursor: pointer;
+        }
+        .views button:hover:not(:disabled) { background: var(--raised); }
+        .views button:disabled { color: #5b646c; cursor: default; }
+
+        /* ---------- Panel info ---------- */
+        .panel {
+            background: var(--panel);
+            border-left: 1px solid var(--line);
             overflow-y: auto;
-            border-top: 1px solid #444;
-            color: white;
-            
-            /* Flexbox untuk menengahkan semua isi */
-            display: flex;
-            flex-direction: column;
-            align-items: center; 
-            text-align: center; 
+            display: flex; flex-direction: column;
         }
-        
-        #desc-title { color: #4da6ff; margin: 10px 0 5px 0; font-size: 18px; }
-        #desc-text { 
-            color: #ccc; 
-            margin: 0 0 15px 0; 
-            font-size: 13px; 
-            line-height: 1.5; 
-            max-width: 800px; /* Membatasi lebar teks agar nyaman dibaca */
+        .panel-body { padding: 28px 28px 12px; flex: 1; }
+        h1 {
+            font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+            font-size: 2.5rem; line-height: 1.05; font-weight: 700;
+            margin: 0 0 12px;
+        }
+        h2 { font-size: 1rem; font-weight: 600; margin: 0 0 12px; }
+        .lead { color: var(--muted); line-height: 1.55; margin: 0 0 28px; max-width: 60ch; }
+
+        .parts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+        .part {
+            display: inline-flex; align-items: center; gap: 9px;
+            min-height: 44px; padding: 0 16px; border-radius: 6px;
+            border: 1px solid var(--line); background: var(--raised);
+            color: var(--text); font: inherit; cursor: pointer;
+            transition: background .15s;
+        }
+        .part:hover { background: #2b3238; }
+        .part::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+        .part[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+        .part[aria-pressed="false"]::before { background: transparent; border: 2px solid var(--muted); }
+
+        .specs { display: grid; grid-template-columns: auto 1fr; margin: 0 0 20px; }
+        .specs dt, .specs dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+        .specs dt { color: var(--muted); padding-right: 24px; }
+        .todo { color: var(--accent); }
+
+        .cta-wrap {
+            position: sticky; bottom: 0;
+            padding: 16px 28px calc(16px + env(safe-area-inset-bottom));
+            background: linear-gradient(to top, var(--panel) 75%, rgba(27, 31, 35, 0));
+        }
+        .cta {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            min-height: 52px; border-radius: 8px;
+            background: var(--accent); color: var(--accent-ink);
+            font-weight: 600; font-size: 1.05rem; text-decoration: none;
+        }
+        .cta:hover { filter: brightness(1.08); }
+
+        #toast {
+            position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
+            max-width: min(90vw, 420px); padding: 12px 16px; border-radius: 8px;
+            background: var(--raised); border: 1px solid var(--accent); color: var(--text);
+            font-size: .92rem; line-height: 1.4; opacity: 0; pointer-events: none;
+            transition: opacity .25s; z-index: 20;
+        }
+        #toast.show { opacity: 1; }
+
+        /* ---------- HP / layar sempit = 1 kolom ---------- */
+        @media (max-width: 899px) {
+            .layout { display: block; height: auto; }
+            .stage { height: 62vh; height: 62dvh; }
+            .panel { overflow: visible; border-left: 0; border-top: 1px solid var(--line); }
+            .panel-body { padding: 22px 18px 12px; }
+            .cta-wrap { padding-left: 18px; padding-right: 18px; }
+            h1 { font-size: 2.1rem; }
+        }
+        @media (pointer: coarse) {
+            .hint-desktop { display: none; }
+            .hint-touch { display: inline; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
         }
 
-        /* Panel Kontrol Part */
-        .part-control-panel {
-            background-color: #333;
-            padding: 15px 20px;
-            border-radius: 8px;
-            border: 1px solid #555;
-            margin-bottom: 15px; /* Jarak antara panel dan judul deskripsi */
-        }
-        .part-control-panel h4 {
-            margin: 0 0 10px 0;
-            font-size: 14px;
-            color: #fff;
-        }
-        .toggle-btn {
-            background-color: #444;
-            color: white;
-            border: 1px solid #666;
-            padding: 8px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 13px;
-            transition: 0.2s;
-            margin: 0 5px 5px 5px; /* Margin kiri kanan agar rapi */
-        }
-        .toggle-btn:hover { background-color: #555; }
-        .toggle-btn.hidden-part { background-color: #d9534f; border-color: #d43f3a; }
-
+        /* Sembunyikan tombol record bawaan library */
         .record-button, [class*="record"], [id*="record"], div[title="Record"] {
             display: none !important;
         }
@@ -105,104 +173,314 @@
 </head>
 
 <body>
-    <div class="header-text">
-        <h1>Desain 3D SolidWorks</h1>
-        <h2>Desain: Kiosk Interaktif</h2>
+    <div class="layout">
+        <section class="stage" aria-label="Tampilan 3D">
+            <div id="mviewer" class="jo3dviewer demo-primary">
+                <div id="mloader" class="jo3dloader"></div>
+            </div>
+
+            <p class="hint" id="hint">
+                <span class="hint-desktop">Seret untuk memutar, scroll untuk zoom</span>
+                <span class="hint-touch">Geser untuk memutar, cubit untuk zoom</span>
+            </p>
+
+            <div class="views" role="group" aria-label="Sudut pandang">
+                <button type="button" data-view="depan" disabled>Depan</button>
+                <button type="button" data-view="samping" disabled>Samping</button>
+                <button type="button" data-view="belakang" disabled>Belakang</button>
+                <button type="button" data-view="iso" disabled>Isometrik</button>
+            </div>
+        </section>
+
+        <aside class="panel">
+            <div class="panel-body">
+                <h1 id="produk"></h1>
+                <p class="lead" id="deskripsi"></p>
+
+                <section id="parts-section" hidden>
+                    <h2>Komponen</h2>
+                    <div class="parts" id="parts"></div>
+                </section>
+
+                <h2>Spesifikasi</h2>
+                <dl class="specs" id="specs"></dl>
+            </div>
+
+            <div class="cta-wrap">
+                <a id="wa" class="cta" href="#">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+                    Tanya harga lewat WhatsApp
+                </a>
+            </div>
+        </aside>
     </div>
 
-    <div id="mviewer" class="jo3dviewer demo-primary">
-        <div id="mloader" class="jo3dloader"></div>
-    </div>
-
-    <div id="desc-container">
-        <!-- 1. KONTROL KOMPONEN DIPINDAH KE ATAS -->
-        <div class="part-control-panel">
-            <h4>🔧 Kontrol Komponen:</h4>
-            <button id="btn-body" class="toggle-btn">Sembunyikan body</button>
-            <button id="btn-monitor" class="toggle-btn">Sembunyikan monitor</button>
-            <button id="btn-bracket" class="toggle-btn">Sembunyikan bracket</button>
-        </div>
-
-        <!-- 2. SPESIFIKASI DESAIN DI BAWAHNYA -->
-        <h3 id="desc-title">Spesifikasi Desain</h3>
-        <p id="desc-text">
-            Gunakan tombol di atas untuk memisahkan komponen dan melihat bagian dalam kiosk.
-        </p>
-    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <!-- 3D Magic starts here (Use) -->
     <script type="module">
         import { view3d } from './driver_js/jo3dview.js';
         import * as THREE from 'three';
-        
-        const viewer = view3d('mviewer', './models/project1.glb', 1.5, 'mloader');
+
+        /* ===================================================================
+           >>>>>>>>>>>>>>>   BAGIAN YANG HARUS KAMU ISI   <<<<<<<<<<<<<<<<<<<<
+           Semua yang perlu diubah ada di blok CONFIG ini. Cari tanda "ISI".
+           Teks berwarna kuning di halaman = masih berisi "ISI" (belum diganti).
+           =================================================================== */
+        const CONFIG = {
+
+            // >>> ISI #1: NOMOR WHATSAPP
+            // Format bebas (08123456789 atau 6281234567890), kode akan merapikannya.
+            waNumber: 'ISI_NOMOR_WA',
+
+            // >>> ISI #2: PESAN OTOMATIS WHATSAPP
+            // {produk} otomatis diganti dengan nama produk di bawah.
+            waMessage: 'Halo, saya tertarik dengan desain "{produk}". Bisa minta info dan penawaran?',
+
+            // >>> ISI #3: NAMA PRODUK
+            produk: 'Kiosk interaktif',
+
+            // >>> ISI #4: DESKRIPSI SINGKAT (1-2 kalimat)
+            deskripsi: 'ISI: tulis deskripsi singkat kiosk di sini.',
+
+            // >>> ISI #5: TEKS SPESIFIKASI
+            // Format: ['Nama baris', 'Isinya']. Boleh tambah, hapus, atau ubah baris.
+            spesifikasi: [
+                ['Dimensi (tinggi × lebar × tebal)', 'ISI: contoh 200 × 60 × 40 cm'],
+                ['Bahan rangka',                      'ISI: contoh hollow 4x4'],
+                ['Tebal plat',                        'ISI: contoh 2 mm'],
+                ['Finishing',                         'ISI: contoh cat powder coating'],
+                ['Layar',                             'ISI: contoh monitor 32 inci'],
+                ['Estimasi pengerjaan',               'ISI: contoh 14 hari kerja'],
+            ],
+
+            // ---- Pengaturan lain (biasanya tidak perlu diubah) ----
+            model: './models/project1.glb',
+
+            // 'kunci' = potongan nama part di model SolidWorks/GLB (tidak peka huruf besar-kecil).
+            // 'label' = teks tombol yang dilihat customer. Tombol otomatis disembunyikan kalau part tidak ada.
+            komponen: [
+                { label: 'Body',    kunci: 'body' },
+                { label: 'Monitor', kunci: 'monitor' },
+                { label: 'Bracket', kunci: 'bracket' },
+            ],
+        };
+        /* ==================== AKHIR BAGIAN YANG DIISI ==================== */
+
+
+        const $ = (id) => document.getElementById(id);
+        const isTodo = (s) => /^ISI\b/.test(String(s).trim());
+
+        /* ---------- Teks halaman ---------- */
+        document.title = `${CONFIG.produk} · Desain 3D`;
+        $('produk').textContent = CONFIG.produk;
+        const desk = $('deskripsi');
+        desk.textContent = CONFIG.deskripsi;
+        if (isTodo(CONFIG.deskripsi)) desk.classList.add('todo');
+
+        CONFIG.spesifikasi.forEach(([k, v]) => {
+            const dt = document.createElement('dt'); dt.textContent = k;
+            const dd = document.createElement('dd'); dd.textContent = v;
+            if (isTodo(v)) dd.classList.add('todo');
+            $('specs').append(dt, dd);
+        });
+
+        /* ---------- WhatsApp ---------- */
+        let toastTimer;
+        function toast(msg) {
+            const t = $('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
+        }
+
+        function waLink() {
+            let n = String(CONFIG.waNumber || '').replace(/\D/g, '');
+            if (n.startsWith('0')) n = '62' + n.slice(1);
+            if (n.length < 9) return null;
+            const text = CONFIG.waMessage.replace('{produk}', CONFIG.produk);
+            return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+        }
+
+        const wa = $('wa');
+        const waHref = waLink();
+        if (waHref) {
+            wa.href = waHref; wa.target = '_blank'; wa.rel = 'noopener';
+        } else {
+            console.warn('Nomor WhatsApp belum diisi: ubah waNumber di blok CONFIG.');
+            wa.addEventListener('click', (e) => {
+                e.preventDefault();
+                toast('Nomor WhatsApp belum diisi. Buka index.html, lalu isi waNumber di blok CONFIG.');
+            });
+        }
+
+        /* ---------- Viewer 3D ---------- */
+        const viewer = view3d('mviewer', CONFIG.model, 1.5, 'mloader');
+
+        function whenModelReady(cb, tries = 0) {
+            let ready = false;
+            viewer.scene.traverse((o) => { if (o.isMesh) ready = true; });
+            if (ready) return setTimeout(cb, 300);
+            if (tries < 80) setTimeout(() => whenModelReady(cb, tries + 1), 250); // maksimal ±20 detik
+        }
+
+        function setup() {
+            const { scene, camera, controls, renderer } = viewer;
+            const small = matchMedia('(max-width: 899px)').matches || matchMedia('(pointer: coarse)').matches;
+            const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+            /* -- Ukuran model -> kamera otomatis pas -- */
+            const meshes = [];
+            const box = new THREE.Box3();
+            scene.traverse((o) => { if (o.isMesh) { meshes.push(o); box.expandByObject(o); } });
+            const size = box.getSize(new THREE.Vector3());
+            const center = box.getCenter(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z) || 1;
+            const footprint = Math.max(size.x, size.z);
+
+            const halfFov = (camera.fov * Math.PI / 180) / 2;
+            const fitH = (size.y / 2) / Math.tan(halfFov);
+            const fitW = (footprint / 2) / (Math.tan(halfFov) * camera.aspect);
+            const dist = Math.max(fitH, fitW) * 1.3 + footprint / 2;
+
+            camera.near = Math.max(dist / 200, 0.01);
+            camera.far = dist * 50;
+            camera.updateProjectionMatrix();
+
+            const dirs = {
+                depan:    [0, 0.08, 1],
+                samping:  [1, 0.08, 0],
+                belakang: [0, 0.08, -1],
+                iso:      [0.7, 0.2, 1],
+            };
+            const viewPos = (name) =>
+                center.clone().add(new THREE.Vector3(...dirs[name]).normalize().multiplyScalar(dist));
+
+            camera.position.copy(viewPos('iso'));
+            controls.target.copy(center);
+            controls.enablePan = false;
+            controls.minDistance = dist * 0.35;
+            controls.maxDistance = dist * 2.5;
+            controls.maxPolarAngle = Math.PI / 2;
+            controls.autoRotate = !reduceMotion;
+            controls.autoRotateSpeed = 1.2;
+            controls.update();
+
+            /* -- Berhenti berputar saat disentuh -- */
+            controls.addEventListener('start', () => {
+                controls.autoRotate = false;
+                $('hint').classList.add('gone');
+            });
+
+            /* -- Tampilan & cahaya -- */
+            scene.background = new THREE.Color(0x181c20);
+            renderer.toneMapping = THREE.NeutralToneMapping ?? THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.0;
+
+            import('three/addons/environments/RoomEnvironment.js')
+                .then(({ RoomEnvironment }) => {
+                    const pmrem = new THREE.PMREMGenerator(renderer);
+                    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+                    pmrem.dispose();
+                })
+                .catch(() => console.warn('RoomEnvironment tidak ditemukan; pantulan logam dilewati.'));
+
+            scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 0.4));
+
+            const key = new THREE.DirectionalLight(0xffffff, 1.6);
+            key.position.set(center.x + maxDim * 0.8, center.y + maxDim * 1.2, center.z + maxDim * 0.9);
+            key.target.position.copy(center);
+            scene.add(key, key.target);
+
+            const fill = new THREE.DirectionalLight(0xffffff, 0.5);
+            fill.position.set(center.x - maxDim, center.y + maxDim * 0.5, center.z - maxDim);
+            scene.add(fill);
+
+            /* -- Bayangan lantai (hanya laptop, HP dibuat ringan) -- */
+            if (!small) {
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                key.castShadow = true;
+                key.shadow.mapSize.set(1024, 1024);
+                key.shadow.bias = -0.0005;
+                const s = maxDim * 1.2;
+                Object.assign(key.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 0.1, far: maxDim * 8 });
+                key.shadow.camera.updateProjectionMatrix();
+
+                meshes.forEach((m) => { m.castShadow = true; m.receiveShadow = true; });
+
+                const ground = new THREE.Mesh(
+                    new THREE.PlaneGeometry(maxDim * 6, maxDim * 6),
+                    new THREE.ShadowMaterial({ opacity: 0.35 })
+                );
+                ground.rotation.x = -Math.PI / 2;
+                ground.position.set(center.x, box.min.y - maxDim * 0.001, center.z);
+                ground.receiveShadow = true;
+                scene.add(ground);
+            }
+            meshes.forEach((m) => [].concat(m.material).forEach((mat) => { if (mat) mat.needsUpdate = true; }));
+
+            /* -- Tombol sudut pandang (animasi halus) -- */
+            let raf;
+            function goTo(name) {
+                cancelAnimationFrame(raf);
+                const fromV = camera.position.clone().sub(center);
+                const toV = viewPos(name).sub(center);
+                const q = new THREE.Quaternion().setFromUnitVectors(fromV.clone().normalize(), toV.clone().normalize());
+                const identity = new THREE.Quaternion();
+                const fromLen = fromV.length(), toLen = toV.length();
+                const dur = reduceMotion ? 1 : 650;
+                const t0 = performance.now();
+                controls.autoRotate = false;
+
+                const step = (now) => {
+                    const k = Math.min((now - t0) / dur, 1);
+                    const e = 1 - Math.pow(1 - k, 3);
+                    const qk = identity.clone().slerp(q, e);
+                    const len = fromLen + (toLen - fromLen) * e;
+                    camera.position.copy(center).add(fromV.clone().normalize().applyQuaternion(qk).multiplyScalar(len));
+                    controls.update();
+                    if (k < 1) raf = requestAnimationFrame(step);
+                };
+                raf = requestAnimationFrame(step);
+            }
+            document.querySelectorAll('.views button').forEach((b) => {
+                b.disabled = false;
+                b.addEventListener('click', () => { goTo(b.dataset.view); $('hint').classList.add('gone'); });
+            });
+
+            /* -- Tombol tampil/sembunyi komponen -- */
+            const wrap = $('parts');
+            CONFIG.komponen.forEach(({ label, kunci }) => {
+                const targets = [];
+                scene.traverse((o) => {
+                    if (o.name && o.name.toLowerCase().includes(kunci.toLowerCase())) targets.push(o);
+                });
+                if (!targets.length) return; // part tidak ada -> tombol tidak ditampilkan
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'part';
+                btn.textContent = label;
+                btn.setAttribute('aria-pressed', 'true');
+                btn.addEventListener('click', () => {
+                    const show = btn.getAttribute('aria-pressed') !== 'true';
+                    targets.forEach((t) => { t.visible = show; });
+                    btn.setAttribute('aria-pressed', String(show));
+                });
+                wrap.append(btn);
+            });
+            if (wrap.children.length) $('parts-section').hidden = false;
+        }
 
         if (viewer && viewer.scene) {
-            // --- PENGATURAN RENDERER & CAHAYA ---
-            viewer.renderer.shadowMap.enabled = true;
-            viewer.renderer.shadowMap.type = THREE.PCFSoftShadowMap; 
-            
-            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1.0);
-            viewer.scene.add(hemiLight);
-            
-            const dirLight = new THREE.DirectionalLight(0xffffff, 2.0);
-            dirLight.position.set(5, 10, 5);
-            dirLight.castShadow = true;
-            viewer.scene.add(dirLight);
-            
-            const fillLight = new THREE.DirectionalLight(0xffffff, 1.0);
-            fillLight.position.set(-5, 5, -5);
-            viewer.scene.add(fillLight);
-
-            // --- POSISI KAMERA ---
-            viewer.camera.position.set(0, 0, 5); 
-            viewer.controls.target.set(0, 0, 0);   
-            viewer.controls.autoRotate = true;
-            viewer.controls.autoRotateSpeed = 1.5; 
-            viewer.controls.update(); 
-
-            // =========================================================
-            // LOGIKA TOMBOL KONTROL PART
-            // =========================================================
-            setTimeout(() => {
-                function setupToggle(buttonId, keyword) {
-                    const btn = document.getElementById(buttonId);
-                    let isVisible = true;
-                    let targetObject = null;
-
-                    viewer.scene.traverse((child) => {
-                        if (child.name && child.name.toLowerCase().includes(keyword.toLowerCase())) {
-                            targetObject = child; 
-                        }
-                    });
-
-                    if (!targetObject) {
-                        btn.innerText = `Part '${keyword}' tidak ada`;
-                        btn.style.opacity = "0.5";
-                        btn.disabled = true;
-                        return;
-                    }
-
-                    btn.addEventListener('click', () => {
-                        isVisible = !isVisible;
-                        targetObject.visible = isVisible;
-                        
-                        if (isVisible) {
-                            btn.classList.remove('hidden-part');
-                            btn.innerText = "Sembunyikan " + keyword;
-                        } else {
-                            btn.classList.add('hidden-part');
-                            btn.innerText = "Tampilkan " + keyword;
-                        }
-                    });
-                }
-
-                setupToggle('btn-body', 'body');
-                setupToggle('btn-monitor', 'monitor');
-                setupToggle('btn-bracket', 'bracket');
-
-            }, 2500);
-        } 
+            whenModelReady(setup);
+        } else {
+            console.error('Viewer 3D gagal dibuat. Cek path ./driver_js/jo3dview.js dan model GLB.');
+        }
     </script>
     <!-- 3D Magic end (Use) -->
 </body>
