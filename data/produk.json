@@ -25,7 +25,7 @@
       "produk": "B1",
       "kategori": "Lainnya",
       "deskripsi": "ISI: tulis deskripsi singkat B1 di sini (dan ganti kategori jika perlu).",
-      "model": "./models/b1.glb",
+      "model": "./models/B1.glb",
       "thumb": "",
       "spesifikasi": [
         ["Dimensi", "ISI"],
