@@ -115,9 +115,9 @@
       ],
       "pintu": [
         {
-          "label": "Buka Pintu",
+          "label": "Buka pintu",
           "kunci": "pintu-1",
-          "engsel": "kiri",
+          "engsel": "kanan",
           "sudut": 100,
           "balik": false
         }
