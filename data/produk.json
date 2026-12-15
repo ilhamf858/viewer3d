@@ -93,35 +93,6 @@
           "kunci": "base_plate"
         }
       ]
-    },
-    {
-      "id": "kiosk-19-inch",
-      "produk": "Kiosk 19 inch",
-      "kategori": "Kiosk",
-      "deskripsi": "Mesin digital interaktif, dengan monitor 19 inch, printer label, barcode scanner dan fingger print",
-      "model": "./models/kiosk-19-inch.glb",
-      "thumb": "./thumbs/kiosk-19-inch.webp",
-      "spesifikasi": [
-        [
-          "Dimensi",
-          "160 x 55 x 40 cm"
-        ]
-      ],
-      "komponen": [
-        {
-          "label": "Pintu",
-          "kunci": "pintu-1"
-        }
-      ],
-      "pintu": [
-        {
-          "label": "Buka pintu",
-          "kunci": "pintu-1",
-          "engsel": "kanan",
-          "sudut": 100,
-          "balik": false
-        }
-      ]
     }
   ]
 }
