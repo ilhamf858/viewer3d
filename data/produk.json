@@ -93,6 +93,35 @@
           "kunci": "base_plate"
         }
       ]
+    },
+    {
+      "id": "kiosk-19-inch",
+      "produk": "Kiosk 19 inch",
+      "kategori": "Kiosk",
+      "deskripsi": "kosng",
+      "model": "./models/kiosk-19-inch.glb",
+      "thumb": "./thumbs/kiosk-19-inch.webp",
+      "spesifikasi": [
+        [
+          "kosong",
+          "kosong"
+        ]
+      ],
+      "komponen": [
+        {
+          "label": "Pintu-1",
+          "kunci": "pintu-1"
+        }
+      ],
+      "pintu": [
+        {
+          "label": "Buka pintu",
+          "kunci": "pintu-1",
+          "engsel": "kanan",
+          "sudut": 100,
+          "balik": false
+        }
+      ]
     }
   ]
 }
