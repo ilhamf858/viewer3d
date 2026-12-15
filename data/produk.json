@@ -1,5 +1,10 @@
 {
-  "kategori": ["Kiosk", "Kanopi", "Videotron", "Lainnya"],
+  "kategori": [
+    "Kiosk",
+    "Kanopi",
+    "Videotron",
+    "Lainnya"
+  ],
   "produk": [
     {
       "id": "kiosk-interaktif",
@@ -9,15 +14,36 @@
       "model": "./models/project1.glb",
       "thumb": "",
       "spesifikasi": [
-        ["Dimensi (tinggi × lebar × tebal)", "ISI: contoh 200 × 60 × 40 cm"],
-        ["Bahan rangka", "ISI: contoh hollow 4x4"],
-        ["Finishing", "ISI: contoh cat powder coating"],
-        ["Layar", "ISI: contoh monitor 32 inci"]
+        [
+          "Dimensi (tinggi × lebar × tebal)",
+          "ISI: contoh 200 × 60 × 40 cm"
+        ],
+        [
+          "Bahan rangka",
+          "ISI: contoh hollow 4x4"
+        ],
+        [
+          "Finishing",
+          "ISI: contoh cat powder coating"
+        ],
+        [
+          "Layar",
+          "ISI: contoh monitor 32 inci"
+        ]
       ],
       "komponen": [
-        { "label": "Body", "kunci": "body" },
-        { "label": "Monitor", "kunci": "monitor" },
-        { "label": "Bracket", "kunci": "bracket" }
+        {
+          "label": "Body",
+          "kunci": "body"
+        },
+        {
+          "label": "Monitor",
+          "kunci": "monitor"
+        },
+        {
+          "label": "Bracket",
+          "kunci": "bracket"
+        }
       ]
     },
     {
@@ -28,17 +54,64 @@
       "model": "./models/B1.glb",
       "thumb": "",
       "spesifikasi": [
-        ["Dimensi", "ISI"],
-        ["Bahan", "ISI"],
-        ["Finishing", "ISI"]
+        [
+          "Dimensi",
+          "ISI"
+        ],
+        [
+          "Bahan",
+          "ISI"
+        ],
+        [
+          "Finishing",
+          "ISI"
+        ]
       ],
       "komponen": [
-        { "label": "Body", "kunci": "body" },
-        { "label": "Panel belakang", "kunci": "belakang" },
-        { "label": "Tulangan", "kunci": "tulangan" },
-        { "label": "Bracket", "kunci": "bracket" },
-        { "label": "Spacer", "kunci": "space" },
-        { "label": "Plat dasar", "kunci": "base_plate" }
+        {
+          "label": "Body",
+          "kunci": "body"
+        },
+        {
+          "label": "Panel belakang",
+          "kunci": "belakang"
+        },
+        {
+          "label": "Tulangan",
+          "kunci": "tulangan"
+        },
+        {
+          "label": "Bracket",
+          "kunci": "bracket"
+        },
+        {
+          "label": "Spacer",
+          "kunci": "space"
+        },
+        {
+          "label": "Plat dasar",
+          "kunci": "base_plate"
+        }
+      ]
+    },
+    {
+      "id": "kiosk-19-inch",
+      "produk": "Kiosk 19 inch",
+      "kategori": "Kiosk",
+      "deskripsi": "Mesin digital interaktif, dengan monitor 19 inch, printer label, barcode scanner dan fingger print",
+      "model": "./models/kiosk-19-inch.glb",
+      "thumb": "./thumbs/kiosk-19-inch.webp",
+      "spesifikasi": [
+        [
+          "Dimensi",
+          "160 x 55 x 40 cm"
+        ]
+      ],
+      "komponen": [
+        {
+          "label": "Pintu-1",
+          "kunci": "pintu-1"
+        }
       ]
     }
   ]
