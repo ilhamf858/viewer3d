@@ -112,6 +112,15 @@
           "label": "Pintu",
           "kunci": "pintu-1"
         }
+      ],
+      "pintu": [
+        {
+          "label": "Buka Pintu",
+          "kunci": "pintu-1",
+          "engsel": "kiri",
+          "sudut": 100,
+          "balik": false
+        }
       ]
     }
   ]
