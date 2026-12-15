@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin katalog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+    <script type="importmap">
+        { "imports": { "three": "./driver_js/three/build/three.module.min.js", "three/addons/": "./driver_js/three/examples/jsm/" } }
+    </script>
+    <style>
+        :root { --bg: #14171a; --panel: #1b1f23; --raised: #23282d; --line: #2c333a; --text: #e8eaec; --muted: #9aa3ab; --accent: #f2b705; --ink: #14171a; --bad: #ff8a75; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Barlow', system-ui, sans-serif; line-height: 1.45; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .wrap { max-width: 860px; margin: 0 auto; padding: 24px 18px 96px; }
+        h1 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: 2.2rem; margin: 0 0 18px; }
+        h2 { font-size: 1.1rem; margin: 0 0 14px; }
+        h3 { font-size: .95rem; margin: 20px 0 8px; }
+        section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+        section[hidden] { display: none; }
+        label { display: block; font-size: .88rem; color: var(--muted); margin: 12px 0 4px; }
+        input, textarea, select { width: 100%; min-height: 42px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--raised); color: var(--text); font: inherit; }
+        input[type=checkbox] { width: auto; min-height: 0; }
+        input[type=file] { padding: 8px; }
+        input[readonly] { opacity: .6; }
+        textarea { min-height: 84px; resize: vertical; }
+        .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .pair { display: grid; grid-template-columns: 1fr 1fr 42px; gap: 8px; margin-bottom: 8px; }
+        .check { display: flex; align-items: center; gap: 8px; margin: 12px 0; color: var(--muted); font-size: .9rem; }
+        button { min-height: 42px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--raised); color: var(--text); font: inherit; cursor: pointer; }
+        button:hover { background: #2b3238; }
+        button.main { background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+        button.danger { color: var(--bad); }
+        .note { color: var(--muted); font-size: .88rem; margin: 8px 0 0; }
+        ul { list-style: none; margin: 0 0 14px; padding: 0; }
+        li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+        li .nm { flex: 1; min-width: 160px; }
+        li small { color: var(--muted); display: block; }
+        li a { color: var(--accent); }
+        #view { aspect-ratio: 3 / 2; background: #181c20; border-radius: 8px; overflow: hidden; display: grid; place-items: center; color: var(--muted); font-size: .9rem; }
+        #info { margin: 8px 0 0; font-size: .9rem; color: var(--muted); }
+        #info .warn { color: var(--accent); } #info .err { color: var(--bad); }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chips button { min-height: 34px; padding: 0 12px; font-size: .88rem; }
+        #thumb-img { display: block; max-width: 240px; border-radius: 6px; margin-top: 10px; }
+        #status { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 18px; background: var(--raised); border-top: 2px solid var(--accent); font-size: .95rem; }
+        #status:empty { display: none; }
+        #status.bad { border-top-color: var(--bad); color: var(--bad); }
+        @media (max-width: 640px) { .grid3 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+    <main class="wrap">
+        <h1>Admin katalog</h1>
+
+        <section id="koneksi">
+            <h2>1. Hubungkan ke GitHub</h2>
+            <div class="grid3">
+                <div><label for="k-owner">Akun GitHub</label><input id="k-owner" value="ilhamf858"></div>
+                <div><label for="k-repo">Nama repo</label><input id="k-repo" value="viewer3d"></div>
+                <div><label for="k-branch">Branch</label><input id="k-branch" value="master"></div>
+            </div>
+            <label for="k-token">Token GitHub</label>
+            <input id="k-token" type="password" autocomplete="off" placeholder="github_pat_...">
+            <div class="check"><input id="k-simpan" type="checkbox" checked><label for="k-simpan" style="margin:0">Ingat di browser laptop ini</label></div>
+            <button id="k-btn" class="main" type="button">Hubungkan</button>
+            <p class="note">Buat token di GitHub: Settings → Developer settings → Fine-grained tokens. Pilih repo ini saja, izin <b>Contents: Read and write</b>, dan beri masa berlaku. Jangan dipakai di komputer bersama.</p>
+        </section>
+
+        <section id="daftar" hidden>
+            <h2>2. Produk di katalog</h2>
+            <ul id="list"></ul>
+            <button id="baru" class="main" type="button">+ Produk baru</button>
+        </section>
+
+        <section id="editor" hidden>
+            <h2 id="ed-judul">3. Produk</h2>
+
+            <label for="f-nama">Nama produk</label>
+            <input id="f-nama">
+            <div class="grid3">
+                <div><label for="f-id">ID (dipakai di link dan nama file)</label><input id="f-id"></div>
+                <div style="grid-column: span 2"><label for="f-kat">Kategori</label><input id="f-kat" list="kat-list"><datalist id="kat-list"></datalist></div>
+            </div>
+            <label for="f-desk">Deskripsi singkat</label>
+            <textarea id="f-desk"></textarea>
+
+            <h3>Model 3D (GLB)</h3>
+            <input id="f-glb" type="file" accept=".glb">
+            <p class="note">Pakai versi yang sudah disederhanakan. Hanya untuk model yang boleh publik.</p>
+            <div id="view" style="margin-top:10px">Pratinjau model muncul di sini</div>
+            <p id="info"></p>
+            <button id="ambil" type="button" style="margin-top:8px">Ambil thumbnail dari tampilan ini</button>
+            <img id="thumb-img" alt="" hidden>
+
+            <h3>Komponen (tombol tampil/sembunyi)</h3>
+            <p class="note" style="margin:0 0 8px">Klik nama part dari model untuk menambahkannya sebagai tombol.</p>
+            <div class="chips" id="parts"></div>
+            <div style="margin-top:12px" id="komp"></div>
+            <button id="komp-add" type="button">+ Baris komponen</button>
+            <p class="note">Kolom kiri: teks tombol. Kolom kanan: potongan nama part di model.</p>
+
+            <h3>Spesifikasi</h3>
+            <div id="spek"></div>
+            <button id="spek-add" type="button">+ Baris spesifikasi</button>
+
+            <div style="margin-top:24px; display:flex; gap:10px; flex-wrap:wrap">
+                <button id="simpan" class="main" type="button">Simpan dan publikasikan</button>
+                <button id="batal" type="button">Tutup</button>
+            </div>
+        </section>
+    </main>
+    <div id="status" role="status" aria-live="polite"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        const $ = (s) => document.querySelector(s);
+        const S = { owner: '', repo: '', branch: '', token: '' };
+        let data = null, current = null, isNew = false, glbFile = null, thumbData = null, three = null;
+
+        function say(msg, bad) { const s = $('#status'); s.textContent = msg; s.className = bad ? 'bad' : ''; }
+        const slug = (t) => t.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        const fromB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+        function bufB64(buf) {
+            const u = new Uint8Array(buf); let s = '';
+            for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+            return btoa(s);
+        }
+
+        /* ---------- GitHub API ---------- */
+        async function gh(path, opt = {}) {
+            const r = await fetch(`https://api.github.com/repos/${S.owner}/${S.repo}${path}`, {
+                ...opt,
+                headers: { Authorization: `Bearer ${S.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+            });
+            if (!r.ok) {
+                const hint = r.status === 401 ? ' (token salah atau kedaluwarsa)' : r.status === 404 ? ' (repo, branch, atau izin token tidak cocok)' : '';
+                throw new Error(`GitHub ${r.status}${hint}`);
+            }
+            return r.json();
+        }
+        async function loadData() {
+            const f = await gh(`/contents/data/produk.json?ref=${encodeURIComponent(S.branch)}`);
+            return JSON.parse(fromB64(f.content));
+        }
+        async function commit(files, jsonText, msg) {
+            const head = (await gh(`/git/ref/heads/${S.branch}`)).object.sha;
+            const base = (await gh(`/git/commits/${head}`)).tree.sha;
+            const tree = [{ path: 'data/produk.json', mode: '100644', type: 'blob', content: jsonText }];
+            for (const f of files) {
+                const b = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: f.b64, encoding: 'base64' }) });
+                tree.push({ path: f.path, mode: '100644', type: 'blob', sha: b.sha });
+            }
+            const t = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base, tree }) });
+            const c = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: t.sha, parents: [head] }) });
+            await gh(`/git/refs/heads/${S.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
+        }
+
+        /* ---------- Koneksi ---------- */
+        try {
+            const saved = JSON.parse(localStorage.getItem('adminKatalog') || 'null');
+            if (saved) { $('#k-owner').value = saved.owner; $('#k-repo').value = saved.repo; $('#k-branch').value = saved.branch; $('#k-token').value = saved.token || ''; }
+        } catch (e) { /* abaikan */ }
+
+        $('#k-btn').onclick = async () => {
+            S.owner = $('#k-owner').value.trim(); S.repo = $('#k-repo').value.trim();
+            S.branch = $('#k-branch').value.trim(); S.token = $('#k-token').value.trim();
+            if (!S.token) return say('Isi token GitHub dulu.', true);
+            try {
+                say('Menghubungkan…');
+                data = await loadData();
+                try {
+                    if ($('#k-simpan').checked) localStorage.setItem('adminKatalog', JSON.stringify(S));
+                    else localStorage.removeItem('adminKatalog');
+                } catch (e) { /* abaikan */ }
+                $('#daftar').hidden = false;
+                renderList();
+                say('Terhubung. ' + data.produk.length + ' produk dimuat.');
+            } catch (e) { say('Gagal terhubung: ' + e.message, true); }
+        };
+
+        /* ---------- Daftar produk ---------- */
+        function renderList() {
+            const ul = $('#list');
+            ul.replaceChildren();
+            data.produk.forEach((p) => {
+                const li = document.createElement('li');
+                const nm = document.createElement('div'); nm.className = 'nm';
+                nm.textContent = p.produk;
+                const sm = document.createElement('small'); sm.textContent = p.kategori; nm.append(sm);
+                const lihat = document.createElement('a'); lihat.href = `produk.html?id=${encodeURIComponent(p.id)}`; lihat.target = '_blank'; lihat.textContent = 'Lihat';
+                const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = 'Edit'; ed.onclick = () => openEditor(p);
+                const del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = 'Hapus';
+                del.onclick = () => hapus(p);
+                li.append(nm, lihat, ed, del);
+                ul.append(li);
+            });
+            const dl = $('#kat-list'); dl.replaceChildren();
+            data.kategori.forEach((k) => { const o = document.createElement('option'); o.value = k; dl.append(o); });
+        }
+
+        async function hapus(p) {
+            if (!confirm(`Hapus "${p.produk}" dari katalog? File model tetap ada di repo, hanya tidak ditampilkan lagi.`)) return;
+            try {
+                say('Menghapus…');
+                const fresh = await loadData();
+                fresh.produk = fresh.produk.filter((x) => x.id !== p.id);
+                await commit([], JSON.stringify(fresh, null, 2) + '\n', `Hapus produk ${p.id} dari katalog`);
+                data = fresh; renderList();
+                say('Dihapus. Situs ter-update dalam sekitar 1 menit.');
+            } catch (e) { say('Gagal menghapus: ' + e.message, true); }
+        }
+
+        /* ---------- Baris isian ---------- */
+        function addRow(box, a = '', b = '') {
+            const row = document.createElement('div'); row.className = 'pair';
+            const i1 = document.createElement('input'); i1.value = a;
+            const i2 = document.createElement('input'); i2.value = b;
+            const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Hapus baris');
+            x.onclick = () => row.remove();
+            row.append(i1, i2, x); box.append(row);
+        }
+        const rows = (box) => [...box.querySelectorAll('.pair')].map((r) => [...r.querySelectorAll('input')].map((i) => i.value.trim()));
+        $('#komp-add').onclick = () => addRow($('#komp'));
+        $('#spek-add').onclick = () => addRow($('#spek'));
+
+        /* ---------- Editor ---------- */
+        function openEditor(p) {
+            isNew = !p;
+            current = p ? structuredClone(p) : { id: '', produk: '', kategori: '', deskripsi: '', model: '', thumb: '', spesifikasi: [['', '']], komponen: [] };
+            glbFile = null; thumbData = null;
+            $('#editor').hidden = false;
+            $('#ed-judul').textContent = isNew ? '3. Produk baru' : `3. Edit: ${current.produk}`;
+            $('#f-nama').value = current.produk; $('#f-id').value = current.id; $('#f-id').readOnly = !isNew;
+            $('#f-kat').value = current.kategori; $('#f-desk').value = current.deskripsi;
+            $('#f-glb').value = ''; $('#info').textContent = ''; $('#parts').replaceChildren();
+            $('#komp').replaceChildren(); $('#spek').replaceChildren();
+            current.komponen.forEach((k) => addRow($('#komp'), k.label, k.kunci));
+            (current.spesifikasi.length ? current.spesifikasi : [['', '']]).forEach((s) => addRow($('#spek'), s[0], s[1]));
+            const ti = $('#thumb-img');
+            if (current.thumb) { ti.src = current.thumb; ti.hidden = false; } else ti.hidden = true;
+            if (current.model) showModel(current.model);
+            $('#editor').scrollIntoView({ behavior: 'smooth' });
+        }
+        $('#baru').onclick = () => openEditor(null);
+        $('#batal').onclick = () => { $('#editor').hidden = true; };
+        $('#f-nama').addEventListener('input', () => { if (isNew) $('#f-id').value = slug($('#f-nama').value); });
+
+        /* ---------- Pratinjau 3D ---------- */
+        async function initThree() {
+            if (three) return three;
+            try {
+                const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+                const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+                const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+                renderer.setPixelRatio(1); renderer.setSize(900, 600, false);
+                renderer.domElement.style.cssText = 'width:100%;height:100%;display:block';
+                $('#view').replaceChildren(renderer.domElement);
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x181c20);
+                scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.6));
+                const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(3, 6, 4); scene.add(d);
+                const cam = new THREE.PerspectiveCamera(35, 1.5, 0.01, 1000);
+                const controls = new OrbitControls(cam, renderer.domElement);
+                controls.enableDamping = true;
+                (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, cam); })();
+                three = { GLTFLoader, renderer, scene, cam, controls, model: null };
+                return three;
+            } catch (e) {
+                say('Pratinjau 3D tidak bisa dimuat (' + e.message + '). Komponen tetap bisa diisi manual.', true);
+                return null;
+            }
+        }
+
+        async function showModel(src) {
+            const t = await initThree(); if (!t) return;
+            try {
+                const loader = new t.GLTFLoader();
+                const gltf = await new Promise((res, rej) => typeof src === 'string' ? loader.load(src, res, undefined, rej) : loader.parse(src, '', res, rej));
+                if (t.model) t.scene.remove(t.model);
+                t.model = gltf.scene; t.scene.add(t.model);
+
+                const box = new THREE.Box3().setFromObject(t.model);
+                const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+                const half = Math.tan((t.cam.fov * Math.PI / 180) / 2);
+                const foot = Math.max(size.x, size.z);
+                const dist = Math.max((size.y / 2) / half, (foot / 2) / (half * 1.5)) * 1.25 + foot / 2;
+                t.cam.position.copy(c).add(new THREE.Vector3(0.7, 0.2, 1).normalize().multiplyScalar(dist));
+                t.cam.near = dist / 200; t.cam.far = dist * 50; t.cam.updateProjectionMatrix();
+                t.controls.target.copy(c); t.controls.update();
+
+                let tri = 0; const names = new Set();
+                t.model.traverse((o) => {
+                    if (o.name && o.name !== 'Scene') names.add(o.name);
+                    if (o.isMesh) { const g = o.geometry; tri += (g.index ? g.index.count : g.attributes.position.count) / 3; }
+                });
+                const parts = $('#parts'); parts.replaceChildren();
+                [...names].slice(0, 80).forEach((n) => {
+                    const b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + n;
+                    b.onclick = () => {
+                        const kunci = n.replace(/<\d+>/g, '');
+                        const label = kunci.replace(/_/g, ' ').replace(/^./, (m) => m.toUpperCase());
+                        addRow($('#komp'), label, kunci);
+                    };
+                    parts.append(b);
+                });
+                showInfo(tri);
+            } catch (e) { say('Model gagal dimuat: ' + e.message, true); }
+        }
+
+        function showInfo(tri) {
+            const info = $('#info'); info.replaceChildren();
+            const add = (txt, cls) => { const s = document.createElement('div'); s.textContent = txt; if (cls) s.className = cls; info.append(s); };
+            if (glbFile) {
+                const mb = glbFile.size / 1048576;
+                add(`Ukuran file: ${mb.toFixed(1)} MB`);
+                if (mb > 5) add('Cukup besar untuk HP. Sebaiknya sederhanakan model sampai di bawah sekitar 5 MB.', 'warn');
+                if (mb > 25) add('Terlalu besar untuk diunggah lewat admin ini (batas 25 MB).', 'err');
+            }
+            add(`Jumlah segitiga: ${Math.round(tri).toLocaleString('id-ID')}`);
+        }
+
+        $('#f-glb').onchange = async (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            glbFile = f;
+            showModel(await f.arrayBuffer());
+        };
+
+        $('#ambil').onclick = () => {
+            if (!three || !three.model) return say('Pilih file GLB dulu supaya ada tampilan yang bisa diambil.', true);
+            three.renderer.render(three.scene, three.cam);
+            thumbData = three.renderer.domElement.toDataURL('image/webp', 0.85);
+            $('#thumb-img').src = thumbData; $('#thumb-img').hidden = false;
+            say('Thumbnail diambil. Atur sudut dulu jika kurang pas, lalu ambil lagi.');
+        };
+
+        /* ---------- Simpan ---------- */
+        $('#simpan').onclick = async () => {
+            try {
+                const p = {
+                    id: slug($('#f-id').value), produk: $('#f-nama').value.trim(), kategori: $('#f-kat').value.trim(),
+                    deskripsi: $('#f-desk').value.trim(), model: current.model, thumb: current.thumb,
+                    spesifikasi: rows($('#spek')).filter((r) => r[0]),
+                    komponen: rows($('#komp')).filter((r) => r[0] && r[1]).map((r) => ({ label: r[0], kunci: r[1] })),
+                };
+                if (!p.produk || !p.id) return say('Nama produk wajib diisi.', true);
+                if (!p.kategori) return say('Kategori wajib diisi.', true);
+                if (glbFile && glbFile.size > 25 * 1048576) return say('File GLB lebih dari 25 MB, sederhanakan dulu.', true);
+
+                say('Menyimpan…');
+                const fresh = await loadData();
+                const idx = fresh.produk.findIndex((x) => x.id === p.id);
+                if (isNew && idx >= 0) return say(`ID "${p.id}" sudah dipakai produk lain. Ubah ID-nya.`, true);
+
+                const files = [];
+                if (glbFile) { p.model = `./models/${p.id}.glb`; files.push({ path: `models/${p.id}.glb`, b64: bufB64(await glbFile.arrayBuffer()) }); }
+                if (!p.model) return say('Pilih file GLB dulu.', true);
+                if (thumbData) {
+                    const ext = thumbData.startsWith('data:image/webp') ? 'webp' : 'png';
+                    p.thumb = `./thumbs/${p.id}.${ext}`;
+                    files.push({ path: `thumbs/${p.id}.${ext}`, b64: thumbData.split(',')[1] });
+                }
+                if (idx >= 0) fresh.produk[idx] = p; else fresh.produk.push(p);
+                if (!fresh.kategori.includes(p.kategori)) fresh.kategori.push(p.kategori);
+
+                await commit(files, JSON.stringify(fresh, null, 2) + '\n', `${isNew ? 'Tambah' : 'Ubah'} produk ${p.id} lewat admin`);
+                data = fresh; renderList();
+                $('#editor').hidden = true;
+                say('Tersimpan. Situs ter-update dalam sekitar 1 menit (tekan Ctrl+F5 di katalog jika belum berubah).');
+            } catch (e) { say('Gagal menyimpan: ' + e.message, true); }
+        };
+    </script>
+</body>
+
+</html>
