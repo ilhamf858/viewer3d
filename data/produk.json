@@ -93,6 +93,35 @@
           "kunci": "base_plate"
         }
       ]
+    },
+    {
+      "id": "k",
+      "produk": "k",
+      "kategori": "Kiosk",
+      "deskripsi": "d",
+      "model": "./models/k.glb",
+      "thumb": "",
+      "spesifikasi": [
+        [
+          "sd",
+          "s"
+        ]
+      ],
+      "komponen": [
+        {
+          "label": "Pintu-1",
+          "kunci": "pintu-1"
+        }
+      ],
+      "pintu": [
+        {
+          "label": "pintu",
+          "kunci": "pintu-1",
+          "engsel": "kanan",
+          "sudut": 100,
+          "balik": false
+        }
+      ]
     }
   ]
 }
