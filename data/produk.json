@@ -122,6 +122,39 @@
           "balik": false
         }
       ]
+    },
+    {
+      "id": "aerocylinder",
+      "produk": "AeroCylinder LED Display",
+      "kategori": "Videotron",
+      "deskripsi": "Videotron tabung 360° dengan konstruksi rangka besi roll presisi dan modul LED fleksibel yang melengkung mulus tanpa celah. Dirancang untuk menampilkan visual tajam dari segala arah di area mal, atrium, lobi, maupun booth pameran.",
+      "model": "./models/aerocylinder.glb",
+      "thumb": "./thumbs/aerocylinder.webp",
+      "spesifikasi": [
+        [
+          "Modul",
+          "320 cm X 160 cm"
+        ],
+        [
+          "Tinggi",
+          "205 cm"
+        ],
+        [
+          "Diameter",
+          "60 cm"
+        ]
+      ],
+      "komponen": [
+        {
+          "label": "Modul-1",
+          "kunci": "modul-1"
+        },
+        {
+          "label": "Body-1",
+          "kunci": "body-1"
+        }
+      ],
+      "pintu": []
     }
   ]
 }
