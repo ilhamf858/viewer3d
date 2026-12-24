@@ -100,7 +100,7 @@
       "kategori": "Kiosk",
       "deskripsi": "d",
       "model": "./models/k.glb",
-      "thumb": "",
+      "thumb": "./thumbs/k.webp",
       "spesifikasi": [
         [
           "sd",
@@ -113,15 +113,7 @@
           "kunci": "pintu-1"
         }
       ],
-      "pintu": [
-        {
-          "label": "pintu",
-          "kunci": "pintu-1",
-          "engsel": "kanan",
-          "sudut": 100,
-          "balik": false
-        }
-      ]
+      "pintu": []
     },
     {
       "id": "aerocylinder",
