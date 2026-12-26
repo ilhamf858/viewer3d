@@ -124,7 +124,7 @@
       "thumb": "./thumbs/aerocylinder.webp",
       "spesifikasi": [
         [
-          "Modul",
+          "Modul flexible",
           "320 cm X 160 cm"
         ],
         [
@@ -134,16 +134,36 @@
         [
           "Diameter",
           "60 cm"
+        ],
+        [
+          "Roda hidup kunci",
+          "2 inch"
         ]
       ],
       "komponen": [
         {
-          "label": "Modul-1",
+          "label": "Modul",
           "kunci": "modul-1"
         },
         {
-          "label": "Body-1",
+          "label": "Logo",
+          "kunci": "logo-1"
+        },
+        {
+          "label": "Body",
           "kunci": "body-1"
+        },
+        {
+          "label": "Roda",
+          "kunci": "roda-1"
+        },
+        {
+          "label": "Pemberat",
+          "kunci": "pemberat-1"
+        },
+        {
+          "label": "Akrilik atas",
+          "kunci": "akrilik_atas-1"
         }
       ],
       "pintu": []
