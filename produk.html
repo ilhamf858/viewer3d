@@ -73,11 +73,19 @@
         .hint.gone { opacity: 0; }
         .hint-touch { display: none; }
 
+        .reset {
+            position: absolute; top: 16px; right: 16px; min-height: 40px; padding: 0 14px;
+            border: 0; border-radius: 6px; background: rgba(20, 23, 26, .8); backdrop-filter: blur(6px);
+            color: var(--text); font: inherit; font-size: .92rem; cursor: pointer;
+        }
+        .reset:hover:not(:disabled) { background: var(--raised); }
+        .reset:disabled { color: #5b646c; cursor: default; }
+
         .views {
             position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
             display: flex; gap: 4px; padding: 4px; border-radius: 8px;
             background: rgba(20, 23, 26, .8); backdrop-filter: blur(6px);
-            max-width: calc(100% - 24px);
+            max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: center;
         }
         .views button {
             min-height: 40px; padding: 0 14px; border: 0; border-radius: 5px;
@@ -177,15 +185,18 @@
                 <div id="mloader" class="jo3dloader"></div>
             </div>
 
+            <button type="button" class="reset" data-view="iso" disabled>Atur ulang</button>
+
             <p class="hint" id="hint">
-                <span class="hint-desktop">Seret untuk memutar, scroll untuk zoom</span>
-                <span class="hint-touch">Geser untuk memutar, cubit untuk zoom</span>
+                <span class="hint-desktop">Seret untuk memutar. Klik kanan atau Shift + seret untuk menggeser. Scroll untuk zoom ke kursor</span>
+                <span class="hint-touch">Geser untuk memutar. Dua jari untuk menggeser dan zoom</span>
             </p>
 
             <div class="views" role="group" aria-label="Sudut pandang">
                 <button type="button" data-view="depan" disabled>Depan</button>
                 <button type="button" data-view="samping" disabled>Samping</button>
                 <button type="button" data-view="belakang" disabled>Belakang</button>
+                <button type="button" data-view="bawah" disabled>Bawah</button>
                 <button type="button" data-view="iso" disabled>Isometrik</button>
             </div>
         </section>
@@ -321,6 +332,7 @@
             const maxDim = Math.max(size.x, size.y, size.z) || 1;
             const footprint = Math.max(size.x, size.z);
 
+            camera.fov = 30; camera.updateProjectionMatrix(); // FOV sempit: bentuk lebih lurus, distorsi perspektif kecil
             const halfFov = (camera.fov * Math.PI / 180) / 2;
             const fitH = (size.y / 2) / Math.tan(halfFov);
             const fitW = (footprint / 2) / (Math.tan(halfFov) * camera.aspect);
@@ -334,6 +346,7 @@
                 depan:    [0, 0.08, 1],
                 samping:  [1, 0.08, 0],
                 belakang: [0, 0.08, -1],
+                bawah:    [0.35, -1, 0.5],
                 iso:      [0.7, 0.2, 1],
             };
             const viewPos = (name) =>
@@ -341,13 +354,23 @@
 
             camera.position.copy(viewPos('iso'));
             controls.target.copy(center);
-            controls.enablePan = false;
-            controls.minDistance = dist * 0.35;
+            controls.enablePan = true;
+            controls.screenSpacePanning = true;
+            controls.zoomToCursor = true; // scroll/cubit zoom ke titik yang ditunjuk (three r151 ke atas)
+            controls.minDistance = dist * 0.08;
             controls.maxDistance = dist * 2.5;
-            controls.maxPolarAngle = Math.PI / 2;
+            controls.maxPolarAngle = Math.PI; // boleh melihat dari bawah (tombol "Bawah")
             controls.autoRotate = !reduceMotion;
             controls.autoRotateSpeed = 1.2;
             controls.update();
+
+            /* -- Batasi geser agar model tidak hilang dari layar -- */
+            const batasGeser = box.clone().expandByScalar(maxDim * 0.1);
+            controls.addEventListener('change', () => {
+                const t = controls.target;
+                const c = t.clone().clamp(batasGeser.min, batasGeser.max);
+                if (!c.equals(t)) { camera.position.add(c.clone().sub(t)); t.copy(c); }
+            });
 
             /* -- Berhenti berputar saat disentuh -- */
             controls.addEventListener('start', () => {
@@ -378,6 +401,10 @@
             const fill = new THREE.DirectionalLight(0xffffff, 0.5);
             fill.position.set(center.x - maxDim, center.y + maxDim * 0.5, center.z - maxDim);
             scene.add(fill);
+
+            const under = new THREE.DirectionalLight(0xffffff, 0.6); // cahaya lembut agar sisi bawah tidak gelap
+            under.position.set(center.x, center.y - maxDim * 1.2, center.z + maxDim * 0.3);
+            scene.add(under);
 
             /* -- Bayangan lantai (hanya laptop, HP dibuat ringan) -- */
             if (!small) {
@@ -414,6 +441,7 @@
                 const fromLen = fromV.length(), toLen = toV.length();
                 const dur = reduceMotion ? 1 : 650;
                 const t0 = performance.now();
+                const tFrom = controls.target.clone();
                 controls.autoRotate = false;
 
                 const step = (now) => {
@@ -422,12 +450,13 @@
                     const qk = identity.clone().slerp(q, e);
                     const len = fromLen + (toLen - fromLen) * e;
                     camera.position.copy(center).add(fromV.clone().normalize().applyQuaternion(qk).multiplyScalar(len));
+                    controls.target.lerpVectors(tFrom, center, e);
                     controls.update();
                     if (k < 1) raf = requestAnimationFrame(step);
                 };
                 raf = requestAnimationFrame(step);
             }
-            document.querySelectorAll('.views button').forEach((b) => {
+            document.querySelectorAll('[data-view]').forEach((b) => {
                 b.disabled = false;
                 b.addEventListener('click', () => { goTo(b.dataset.view); $('hint').classList.add('gone'); });
             });
@@ -484,7 +513,12 @@
 
                 const target = (kiri ? -1 : 1) * (cfg.balik ? -1 : 1) * (cfg.sudut || 100) * Math.PI / 180;
                 const label = (cfg.label || 'pintu').toLowerCase();
-                let open = false, raf2;
+                let open = false, raf2, dTimer;
+                parts.forEach((o) => o.traverse((m) => {
+                    if (!m.isMesh) return;
+                    m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone();
+                    [].concat(m.material).forEach((x) => { x.polygonOffset = true; x.polygonOffsetFactor = -2; x.polygonOffsetUnits = -2; });
+                }));
                 const btn = document.createElement('button');
                 btn.type = 'button'; btn.className = 'door';
                 btn.setAttribute('aria-pressed', 'false');
@@ -493,17 +527,19 @@
                     open = !open;
                     btn.setAttribute('aria-pressed', String(open));
                     btn.textContent = (open ? 'Tutup ' : 'Buka ') + label;
-                    cancelAnimationFrame(raf2);
+                    cancelAnimationFrame(raf2); clearTimeout(dTimer);
                     const from = pivot.rotation.y, to = open ? target : 0;
-                    const dur = reduceMotion ? 1 : 800, t0 = performance.now();
+                    const dur = reduceMotion ? 1 : 900;
+                    let t0 = 0;
                     const step = (now) => {
                         const k = Math.min((now - t0) / dur, 1);
                         const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
                         pivot.rotation.y = from + (to - from) * e;
                         if (k < 1) raf2 = requestAnimationFrame(step);
                     };
-                    raf2 = requestAnimationFrame(step);
-                    if (open) { dirs.pintu = [n.x, 0.15, n.z]; goTo('pintu'); $('hint').classList.add('gone'); }
+                    if (open) { dirs.pintu = [n.x, 0, n.z]; goTo('pintu'); $('hint').classList.add('gone'); }
+                    // kamera pindah dulu, baru pintu mengayun (supaya gerakannya tidak tampak miring)
+                    dTimer = setTimeout(() => { t0 = performance.now(); raf2 = requestAnimationFrame(step); }, open && !reduceMotion ? 500 : 0);
                 });
                 doorsBox.append(btn);
             });
